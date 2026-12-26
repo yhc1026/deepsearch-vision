@@ -1,0 +1,16 @@
+# Vision 后端共享配置（非敏感）
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vision-config
+  namespace: deepsearch-vision
+data:
+  # PostgreSQL 跑在集群外宿主机 docker compose（deploy/docker-compose.yaml 的 postgres 服务）
+  DB_HOST: "host.minikube.internal"
+  DB_PORT: "5433"
+  DB_NAME: "vision"
+  DB_USER: "vision"
+  # 集群内 Prometheus（抓 kubelet cAdvisor）；按实际部署修改
+  PROMETHEUS_URL: "http://prometheus.monitoring.svc.cluster.local:9090"
+  PROMETHEUS_MODE: "k8s"
+  PROMETHEUS_NAMESPACE: "deepsearch"

@@ -1,0 +1,71 @@
+name: deepsearch-vision
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vision-postgres
+    environment:
+      POSTGRES_DB: vision
+      POSTGRES_USER: vision
+      POSTGRES_PASSWORD: vision
+      TZ: Asia/Shanghai
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vision -d vision"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: vision-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - cadvisor
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: vision-cadvisor
+    privileged: true
+    ports:
+      - "8080:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+
+  backend:
+    build: ../backend
+    container_name: vision-backend
+    ports:
+      - "8100:8100"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: vision
+      DB_USER: vision
+      DB_PASSWORD: vision
+      PROMETHEUS_URL: http://prometheus:9090
+      PROMETHEUS_MODE: compose
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ../frontend
+    container_name: vision-frontend
+    ports:
+      - "3100:80"
+    depends_on:
+      - backend
+
+volumes:
+  pg_data:

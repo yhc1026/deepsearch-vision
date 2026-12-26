@@ -1,0 +1,5 @@
+# Prometheus 所在命名空间（vision 01-config.yaml 的 PROMETHEUS_URL 指向此命名空间）
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring

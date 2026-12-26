@@ -7,7 +7,7 @@ metadata:
 data:
   # PostgreSQL 跑在集群外宿主机 docker compose（deploy/docker-compose.yaml 的 postgres 服务）
   DB_HOST: "host.minikube.internal"
-  DB_PORT: "5433"
+  DB_PORT: "5434"
   DB_NAME: "vision"
   DB_USER: "vision"
   # 集群内 Prometheus（抓 kubelet cAdvisor）；按实际部署修改
